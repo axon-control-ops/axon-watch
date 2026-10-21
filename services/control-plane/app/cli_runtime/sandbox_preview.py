@@ -30,6 +30,7 @@ from app.terminal.agent_jobs import (
     get_agent_terminal_job,
 )
 from app.terminal.agent_job_registry import TERMINAL_STATUSES
+from app.workspace_delivery.borrowed_document_assets import ensure_document_assets_borrowed
 
 # 8082 is conventionally the bound/root workspace preview; sandbox previews take
 # the range above it so the two can run side by side and be compared.
@@ -223,62 +224,6 @@ def _link_workspace_bin_shims(root: Path) -> int:
             except OSError:
                 continue
     return linked
-
-
-# Git worktrees omit untracked deliverables (PDFs, filled forms, generated output).
-# Borrow live copies from the bound project root so agents can read/edit documents
-# the operator created locally without committing first.
-_DOCUMENT_BORROW_ROOTS: tuple[str, ...] = (
-    "docs",
-    "output",
-    "assets",
-    "data",
-    "website/documents",
-    "website",
-)
-
-
-def _should_copy_borrowed_file(source: Path, target: Path) -> bool:
-    if not source.is_file():
-        return False
-    if not target.exists():
-        return True
-    try:
-        return source.stat().st_mtime > target.stat().st_mtime
-    except OSError:
-        return False
-
-
-def ensure_document_assets_borrowed(checkout: Path, bound_root: Path) -> list[str]:
-    """Copy untracked or newer document trees from bound root into an isolation checkout."""
-    copied: list[str] = []
-    if not bound_root.is_dir():
-        return copied
-
-    for relative in _DOCUMENT_BORROW_ROOTS:
-        source_root = bound_root / relative
-        if not source_root.is_dir():
-            continue
-        for source in source_root.rglob("*"):
-            if not source.is_file():
-                continue
-            name = source.name
-            if name.startswith(".env"):
-                continue
-            try:
-                rel = source.relative_to(bound_root)
-            except ValueError:
-                continue
-            target = checkout / rel
-            if not _should_copy_borrowed_file(source, target):
-                continue
-            try:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, target, follow_symlinks=True)
-                copied.append(rel.as_posix())
-            except OSError:
-                continue
-    return copied
 
 
 def ensure_checkout_python_venv(checkout: Path, bound_root: Path) -> str | None:

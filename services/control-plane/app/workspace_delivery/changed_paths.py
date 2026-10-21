@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Callable
 
+from app.workspace_delivery.borrowed_document_assets import unchanged_borrowed_asset_paths
 from app.workspace_agents.diff_policy import is_control_plane_owned_path
 
 
@@ -66,7 +67,13 @@ def list_changed_paths(
         )
         if result.returncode == 0:
             _append_paths(paths, result.stdout or "")
-    return [path for path in paths if not is_borrowed_toolchain_path(isolation_root, path)]
+    unchanged_borrows = unchanged_borrowed_asset_paths(isolation_root)
+    return [
+        path
+        for path in paths
+        if not is_borrowed_toolchain_path(isolation_root, path)
+        and path not in unchanged_borrows
+    ]
 
 
 def _append_paths(paths: list[str], output: str) -> None:

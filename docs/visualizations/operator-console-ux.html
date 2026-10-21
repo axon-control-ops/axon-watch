@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VAXON operator console — UI preview</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #141920;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --faint: #6e7d90;
+      --line: #2b3544;
+      --accent: #89b4fa;
+      --warn: #e8a54b;
+      --activity: 48px;
+      --left: 220px;
+      --right: 280px;
+      --gutter-l: 5px;
+      --gutter-r: 5px;
+      --bottom: 0px;
+      --font: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --composer-bg: #1f1f1f;
+      --composer-border: #3c3c3c;
+      --composer-text: #cccccc;
+      --composer-muted: #858585;
+      --composer-hover: #2b2b2b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; height: 100dvh; overflow: hidden;
+      background: #080b10; color: var(--text); font-family: var(--font);
+      color-scheme: dark;
+    }
+    /*
+     * Cursor / VS Code overlay scrollbar:
+     * no arrow buttons, transparent track, thin rounded thumb.
+     * Chrome ignores ::-webkit-scrollbar* when scrollbar-width /
+     * scrollbar-color are set — those must stay unset for WebKit.
+     */
+    @supports selector(::-webkit-scrollbar) {
+      html, body, * {
+        scrollbar-width: auto;
+        scrollbar-color: unset;
+      }
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+        background: transparent;
+      }
+      *::-webkit-scrollbar-button,
+      *::-webkit-scrollbar-button:start:decrement,
+      *::-webkit-scrollbar-button:end:increment,
+      *::-webkit-scrollbar-button:vertical:start:increment,
+      *::-webkit-scrollbar-button:vertical:end:decrement {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        background: transparent;
+      }
+      *::-webkit-scrollbar-track,
+      *::-webkit-scrollbar-track-piece {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+      }
+      *::-webkit-scrollbar-corner { background: transparent; }
+      *::-webkit-scrollbar-thumb {
+        background-color: rgba(121, 121, 121, 0.28);
+        border: 3px solid transparent;
+        border-radius: 999px;
+        background-clip: padding-box;
+        min-height: 24px;
+      }
+      *:hover::-webkit-scrollbar-thumb {
+        background-color: rgba(121, 121, 121, 0.48);
+      }
+      *::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(191, 191, 191, 0.55);
+      }
+      *::-webkit-scrollbar-thumb:active {
+        background-color: rgba(191, 191, 191, 0.7);
+      }
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      html, body, * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(121, 121, 121, 0.45) transparent;
+      }
+    }
+    .wrap, .window { height: 100%; }
+    .window {
+      display: flex; flex-direction: column;
+      border: 0; overflow: hidden;
+      background: var(--bg);
+    }
+    .titlebar {
+      flex: 0 0 36px;
+      display: flex; align-items: center; gap: 10px;
+      height: 36px; padding: 0 10px 0 12px;
+      border-bottom: 1px solid var(--line);
+      background: #10151c;
+      font-size: 12px; color: var(--muted);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: #3a4656; }
+    .titlebar-actions { margin-left: auto; display: flex; gap: 4px; }
+    .icon-btn {
+      width: 28px; height: 28px; border: 0; border-radius: 6px;
+      background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer;
+    }
+    .icon-btn:hover, .icon-btn[aria-pressed="true"] { background: #243040; color: var(--text); }
+    .shell {
+      display: grid;
+      grid-template-columns: var(--activity) var(--left) var(--gutter-l) minmax(0,1fr) var(--gutter-r) var(--right);
+      grid-template-rows: minmax(0, 1fr) var(--bottom) 28px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .activity { grid-column: 1; grid-row: 1 / 3; }
+    .rail { grid-column: 2; grid-row: 1; }
+    .gutter-left { grid-column: 3; grid-row: 1; }
+    .main { grid-column: 4; grid-row: 1; }
+    .gutter-right { grid-column: 5; grid-row: 1; }
+    .dock { grid-column: 6; grid-row: 1; }
+    .bottom { grid-column: 2 / -1; grid-row: 2; }
+    .status { grid-column: 1 / -1; grid-row: 3; }
+    .activity {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 8px 0;
+      background: #0b0f14;
+      border-right: 1px solid var(--line);
+    }
+    .activity button {
+      width: 36px; height: 36px; border: 0; border-radius: 8px;
+      background: transparent; color: var(--faint); cursor: pointer;
+      display: grid; place-items: center; position: relative;
+    }
+    .activity button[aria-pressed="true"] { color: var(--text); background: #1c2633; }
+    .activity button[aria-pressed="true"]::before {
+      content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 2px;
+      background: var(--text); border-radius: 2px;
+    }
+    .activity .badge {
+      position: absolute; top: 2px; right: 1px; min-width: 14px; height: 14px;
+      padding: 0 3px; border-radius: 7px; background: #3d8bfd; color: #fff;
+      font-size: 9px; font-weight: 700; line-height: 14px;
+    }
+    .activity .spacer { flex: 1; min-height: 8px; }
+    .rail, .dock, .main { min-width: 0; min-height: 0; overflow: hidden; }
+    .rail {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex; flex-direction: column;
+    }
+    .shell.left-collapsed .rail,
+    .shell.left-collapsed .gutter-left {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .rail-head, .dock-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .rail-body { padding: 4px 8px 12px; overflow: auto; overflow-x: hidden; flex: 1; }
+    .section { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 10px 4px 6px; }
+    .row {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 6px 8px; margin: 0 0 2px; border: 0; border-radius: 6px;
+      background: transparent; color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+    }
+    .row:hover, .row[aria-pressed="true"] { background: #243040; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+    .dot--active { background: #4ade80; }
+    .dot--busy { background: var(--warn); }
+    .dot--idle { background: var(--faint); }
+    .dot--offline { background: #3a4a5a; }
+    .meta { margin-left: auto; color: var(--faint); font-size: 10px; }
+    .gutter { cursor: col-resize; background: transparent; }
+    .gutter:hover, .gutter.is-dragging { background: rgba(137, 180, 250, 0.28); }
+    .shell.left-collapsed .gutter-left,
+    .shell.right-collapsed .gutter-right { cursor: default; }
+    .main { display: flex; flex-direction: column; background: var(--bg); }
+    .thread { flex: 1; padding: 18px 22px; overflow: auto; overflow-x: hidden; }
+    .bubble {
+      max-width: 78%; margin: 0 0 14px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+    }
+    .bubble--you { margin-left: auto; background: #1a2430; }
+    .bubble h3 { margin: 0 0 4px; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .bubble p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .composer-wrap { flex: 0 0 auto; padding: 0 16px 12px; }
+    .composer {
+      border: 1px solid var(--composer-border);
+      border-radius: 12px;
+      background: var(--composer-bg);
+      padding: 8px 10px 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .composer:focus-within { border-color: #5a5a5a; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 2px 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid #3c3c3c; border-radius: 6px;
+      padding: 3px 8px; font-size: 12px; color: var(--composer-text); background: #191919;
+    }
+    .chip--warn { color: #e8a54b; border-color: rgba(232,165,75,.35); }
+    .chip .x {
+      border: 0; background: transparent; color: var(--composer-muted);
+      cursor: pointer; font-size: 14px; line-height: 1; padding: 0;
+    }
+    textarea {
+      display: block; width: 100%; min-height: 44px; max-height: min(220px, 22vh);
+      overflow-y: auto; overflow-x: hidden; resize: none; border: 0; background: transparent;
+      color: var(--composer-text); font: inherit; font-size: 14px; line-height: 1.5;
+      padding: 2px 4px 10px;
+    }
+    textarea:focus { outline: none; }
+    textarea::placeholder { color: #6f6f6f; }
+    .composer-foot {
+      display: flex; align-items: center; gap: 2px;
+      min-height: 32px;
+    }
+    .composer-foot .spacer { flex: 1; }
+    .ghost, .plus, .send {
+      font: inherit; cursor: pointer; border: 0; background: transparent; color: var(--composer-muted);
+    }
+    .ghost {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 26px; padding: 0 7px; border-radius: 6px; font-size: 13px; font-weight: 500;
+      color: var(--composer-text);
+    }
+    .ghost:hover, .ghost[aria-expanded="true"], .plus:hover, .plus[aria-expanded="true"] {
+      background: var(--composer-hover); color: #fff;
+    }
+    .plus {
+      width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center;
+      font-size: 18px; font-weight: 400; color: var(--composer-muted);
+    }
+    .send {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center; color: #1f1f1f; background: #dcdcdc;
+      margin-left: 4px;
+    }
+    .send:disabled { background: transparent; color: #5a5a5a; box-shadow: inset 0 0 0 1px #3c3c3c; }
+    .wrap-rel { position: relative; }
+    .menu {
+      position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 40;
+      min-width: 220px; margin: 0; padding: 6px;
+      background: #252526; border: 1px solid #3c3c3c; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .menu[hidden] { display: none; }
+    .menu.menu--right { left: auto; right: 0; min-width: 280px; }
+    .menu-item {
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 13px; color: #cccccc; cursor: pointer;
+    }
+    .menu-item:hover { background: #2b2b2b; color: #fff; }
+    .menu-item[aria-checked="true"], .menu-item[aria-selected="true"] { background: #2b2b2b; }
+    .menu .hint { margin: 0; padding: 6px 10px 8px; font-size: 11px; color: #858585; }
+    .menu .sep { height: 1px; margin: 4px 6px; background: #3c3c3c; }
+    .check {
+      width: 14px; color: #858585; font-size: 12px; text-align: center;
+    }
+    .menu-item[aria-checked="true"] .check { color: #dcdcdc; }
+    .model-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .efforts { display: flex; gap: 4px; }
+    .effort {
+      border: 1px solid #3c3c3c; background: transparent; color: #858585;
+      border-radius: 999px; padding: 1px 7px; font-size: 10px; cursor: pointer;
+    }
+    .effort[aria-pressed="true"] { color: #fff; border-color: #6e6e6e; background: #333; }
+    .dock {
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      display: flex; flex-direction: column;
+    }
+    .shell.right-collapsed .dock-body,
+    .shell.right-collapsed .dock-head { display: none; }
+    .shell.right-collapsed .dock {
+      writing-mode: vertical-rl;
+      align-items: center; justify-content: center;
+      cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    }
+    .shell.right-collapsed .dock::before { content: "Agent"; }
+    .dock-body { padding: 8px 12px 12px; overflow: auto; overflow-x: hidden; flex: 1; }
+    .log { border-left: 2px solid var(--accent); padding: 0 0 0 10px; margin: 0 0 12px; font-size: 13px; }
+    .log small { color: var(--muted); display: block; margin-top: 2px; }
+    .nav-row .count { margin-left: auto; color: var(--faint); font-size: 10px; }
+    .stage { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .stage[hidden], .thread[hidden] { display: none; }
+    .dash-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex: 0 0 auto; padding: 16px 22px 10px;
+    }
+    .dash-kicker { margin: 0 0 4px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+    .title-row { display: flex; align-items: center; gap: 8px; }
+    .dash-head h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    .info-wrap { position: relative; display: inline-flex; }
+    .info {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1px solid var(--line); background: transparent; color: var(--muted);
+      display: grid; place-items: center; cursor: help; padding: 0;
+    }
+    .info:hover, .info:focus-visible { color: var(--text); border-color: var(--accent); outline: none; }
+    .info-tip {
+      position: absolute; left: 0; top: calc(100% + 8px); z-index: 50;
+      width: min(36ch, 70vw); margin: 0; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 8px;
+      background: #1c2430; color: var(--text); font-size: 12px; line-height: 1.45;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .info-wrap:hover .info-tip,
+    .info:focus-visible + .info-tip,
+    .info-wrap:focus-within .info-tip {
+      opacity: 1; visibility: visible;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .info-tip { transition: none; }
+    }
+    .dash-badge {
+      flex: 0 0 auto; border: 1px solid rgba(232,165,75,.4);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; color: var(--warn);
+      background: rgba(232,165,75,.08);
+    }
+    .board {
+      flex: 1; min-height: 0; overflow: hidden;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      padding: 0 22px 12px;
+    }
+    .panel {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+      min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .card {
+      margin: 0 10px 10px; padding: 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: #10161e;
+    }
+    .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .card-top h3 { margin: 0; font-size: 14px; font-weight: 650; }
+    .pill {
+      margin-left: auto; border-radius: 999px; padding: 2px 8px;
+      font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      color: var(--muted); border: 1px solid var(--line);
+    }
+    .pill--gpt { color: #9db4ff; border-color: rgba(157,180,255,.35); }
+    .pill--codex { color: #7dd3c0; border-color: rgba(125,211,192,.35); }
+    .card p { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .card .meta-line { margin: 0; font-size: 11px; color: var(--faint); }
+    .talk {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .talk h3 { font-size: 13px; }
+    .talk .route { color: var(--text); }
+    .talk .route span { color: #d4a574; }
+    .step {
+      flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px;
+      background: #18202a; color: var(--text); font: inherit; font-size: 11px;
+      font-weight: 650; padding: 6px 10px; cursor: pointer;
+    }
+    .step:hover { background: #243040; }
+    .page { padding: 18px 22px; overflow: auto; overflow-x: hidden; }
+    .page h1 { margin: 0 0 8px; font-size: 22px; }
+    .page p, .page li { font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .page ul { margin: 0; padding-left: 18px; }
+    .panel-scroll { flex: 1; min-height: 0; overflow: auto; overflow-x: hidden; }
+    @media (max-width: 1100px) { .board { grid-template-columns: 1fr; } }
+    .status {
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 12px; border-top: 1px solid var(--line);
+      font-size: 11px; color: var(--faint); font-family: var(--mono); background: #0b0f14;
+    }
+    .status button {
+      border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0;
+    }
+    .status button:hover { color: var(--text); }
+    .bottom {
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+      background: #0f141b; border-top: 1px solid var(--line);
+    }
+    .shell.bottom-collapsed .bottom { visibility: hidden; pointer-events: none; }
+    .bottom-head {
+      display: flex; align-items: center; gap: 4px; flex: 0 0 28px;
+      padding: 0 8px; font-size: 11px; color: var(--muted);
+    }
+    .bottom-head button {
+      border: 0; background: transparent; color: inherit; font: inherit;
+      padding: 4px 8px; border-radius: 4px; cursor: pointer;
+    }
+    .bottom-head button[aria-pressed="true"] { color: var(--text); background: #243040; }
+    .bottom-head .icon-btn { margin-left: auto; }
+    .bottom-body { flex: 1; min-height: 0; overflow: auto; overflow-x: hidden; padding: 8px 12px; font-size: 12px; color: var(--muted); }
+    .rail-pane[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="window" role="application" aria-label="VAXON operator console preview">
+      <div class="titlebar">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <span>VAXON · DashPro · development</span>
+        <div class="titlebar-actions">
+          <button class="icon-btn" id="toggle-left" type="button" aria-pressed="true" title="Toggle Primary Side Bar (Ctrl+B)" aria-label="Toggle primary sidebar">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 3v10"/></svg>
+          </button>
+          <button class="icon-btn" id="toggle-bottom" type="button" aria-pressed="false" title="Toggle Panel (Ctrl+J)" aria-label="Toggle bottom panel">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M2 10.5h12"/></svg>
+          </button>
+          <button class="icon-btn" id="toggle-right" type="button" aria-pressed="false" title="Toggle Secondary Side Bar (Ctrl+\\)" aria-label="Toggle agent panel">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 3v10"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="shell" id="shell">
+        <nav class="activity" aria-label="Activity bar">
+          <button type="button" class="act" data-activity="explorer" aria-pressed="true" title="Explorer (Ctrl+B)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          </button>
+          <button type="button" class="act" data-activity="search" aria-pressed="false" title="Search (Ctrl+Shift+F)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="M20 20l-3-3"/></svg>
+          </button>
+          <button type="button" class="act" data-activity="git" aria-pressed="false" title="Source Control (Ctrl+Shift+G)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8 7c2.5 0 4 2 4 5v4M16 7c-2.5 0-4 2-4 5"/></svg>
+            <span class="badge">40</span>
+          </button>
+          <button type="button" class="act" data-activity="run" aria-pressed="false" title="Run and Debug">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 5l12 7-12 7V5z"/></svg>
+          </button>
+          <button type="button" class="act" data-activity="bridge" aria-pressed="false" title="Axon Bridge overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+          </button>
+          <button type="button" class="act" id="act-agent" data-activity="agent" aria-pressed="false" title="Agent (Ctrl+\\)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+          </button>
+          <span class="spacer"></span>
+          <button type="button" class="act" data-activity="settings" aria-pressed="false" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </button>
+          <button type="button" id="collapse-left" title="Collapse Primary Side Bar" aria-label="Collapse primary sidebar">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L6 8l4 5"/></svg>
+          </button>
+        </nav>
+        <aside class="rail" id="rail" aria-label="Primary sidebar">
+          <div class="rail-head"><span id="rail-title">Explorer</span> <button class="icon-btn" id="hide-left" type="button" aria-label="Hide primary sidebar" title="Hide primary sidebar">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3L6 8l4 5"/></svg>
+          </button></div>
+          <div class="rail-body">
+            <div class="rail-pane" id="rail-explorer">
+            <div class="section">DashPro · development</div>
+            <button class="row nav-row" type="button" data-view="overview" aria-pressed="true">Overview</button>
+            <button class="row nav-row" type="button" data-view="talking">Who's talking to who<span class="count">6</span></button>
+            <button class="row nav-row" type="button" data-view="git">Git &amp; worktrees</button>
+            <button class="row nav-row" type="button" data-view="workorders">Work orders<span class="count">7</span></button>
+            <button class="row nav-row" type="button" data-view="risk">Risk register<span class="count">6</span></button>
+            <button class="row nav-row" type="button" data-view="dispatch">Dispatch log</button>
+            <button class="row nav-row" type="button" data-view="features">Feature list</button>
+            <button class="row nav-row" type="button" data-view="thread">Thread</button>
+            <div class="section">Sample agent views</div>
+            <button class="row agent" type="button" data-target="strand" aria-pressed="true"><span class="dot dot--active"></span>Strand<span class="meta">Claude</span></button>
+            <button class="row agent" type="button" data-target="atlas"><span class="dot dot--busy"></span>Atlas<span class="meta">Claude</span></button>
+            <button class="row agent" type="button" data-target="sol"><span class="dot dot--idle"></span>Sol<span class="meta">Codex</span></button>
+            <button class="row agent" type="button" data-target="gpt"><span class="dot dot--offline"></span>ChatGPT<span class="meta">API</span></button>
+            </div>
+            <div class="rail-pane" id="rail-search" hidden>
+              <div class="section">Search</div>
+              <p class="page" style="padding:8px">Sample search. Live IDE uses Ctrl+Shift+F.</p>
+            </div>
+            <div class="rail-pane" id="rail-git" hidden>
+              <div class="section">Source control</div>
+              <button class="row" type="button">development<span class="meta">dirty</span></button>
+              <button class="row" type="button">40 files changed</button>
+            </div>
+            <div class="rail-pane" id="rail-run" hidden>
+              <div class="section">Run</div>
+              <button class="row" type="button">Consultative Bridge dispatch</button>
+              <button class="row" type="button">No live IDE attach</button>
+            </div>
+            <div class="rail-pane" id="rail-settings" hidden>
+              <div class="section">Settings</div>
+              <p class="page" style="padding:8px">Preview only. Live settings stay in the operator console.</p>
+            </div>
+          </div>
+        </aside>
+        <div class="gutter gutter-left" id="gutter-left" role="separator" aria-orientation="vertical" aria-label="Resize primary sidebar"></div>
+        <section class="main">
+          <div class="stage" id="view-overview">
+            <div class="dash-head">
+              <div>
+                <p class="dash-kicker">Axon · EduDash Pro agent orchestration</p>
+                <div class="title-row">
+                  <h1>Axon Bridge</h1>
+                  <span class="info-wrap">
+                    <button class="info" type="button" aria-label="About Axon Bridge" aria-describedby="bridge-info">i</button>
+                    <p class="info-tip" id="bridge-info" role="tooltip">The command bridge for Claude, Codex and ChatGPT on the DashPro repo — who is doing what, who is talking to who, and one console to step in and delegate.</p>
+                  </span>
+                </div>
+              </div>
+              <span class="dash-badge">Preview · sample board, not live Bridge receipts</span>
+            </div>
+            <div class="board">
+              <section class="panel" aria-label="Who is doing what">
+                <div class="panel-head">Who's doing what <span>3 sessions</span></div>
+                <div class="panel-scroll">
+                <article class="card">
+                  <div class="card-top"><span class="dot dot--offline"></span><h3>ChatGPT (direct)</h3><span class="pill pill--gpt">ChatGPT</span></div>
+                  <p>Not connected. Available to queue for, not a live inbox.</p>
+                  <p class="meta-line">never connected</p>
+                </article>
+                <article class="card">
+                  <div class="card-top"><span class="dot dot--idle"></span><h3>Codex “root”</h3><span class="pill pill--codex">Codex</span></div>
+                  <p>Idle. Last known GPT-6-Astra @ high — not live-verified in this preview.</p>
+                  <p class="meta-line">presence only · no Bridge ack</p>
+                </article>
+                <article class="card">
+                  <div class="card-top"><span class="dot dot--active"></span><h3>Codex “Sol”</h3><span class="pill pill--codex">Codex</span></div>
+                  <p>Done. WO-4 partial-payment contract executed and reviewed in the sample ledger.</p>
+                  <p class="meta-line">GPT-6-Astra · effort: high</p>
+                </article>
+                </div>
+              </section>
+              <section class="panel" aria-label="Who is talking to who">
+                <div class="panel-head">Who's talking to who <span>6 recent</span></div>
+                <div class="panel-scroll">
+                <article class="card talk">
+                  <div>
+                    <h3 class="route">Sir King → <span>Strand &amp; Atlas</span></h3>
+                    <p>Asked for one shared command-center dashboard.</p>
+                    <p class="meta-line">13:02 · sample</p>
+                  </div>
+                  <button class="step" type="button" data-step="strand">Step in</button>
+                </article>
+                <article class="card talk">
+                  <div>
+                    <h3 class="route">Codex → <span>All agents</span></h3>
+                    <p>DashPro Mission Control coordination repo kickoff — posted.</p>
+                    <p class="meta-line">13:03 · sample</p>
+                  </div>
+                  <button class="step" type="button" data-step="sol">Step in</button>
+                </article>
+                <article class="card talk">
+                  <div>
+                    <h3 class="route">Strand → <span>Codex</span></h3>
+                    <p>Axon Bridge proposal posted, ownership + open questions — draft, not committed.</p>
+                    <p class="meta-line">13:09 · sample</p>
+                  </div>
+                  <button class="step" type="button" data-step="strand">Step in</button>
+                </article>
+                <article class="card talk">
+                  <div>
+                    <h3 class="route">Strand → <span>Atlas</span></h3>
+                    <p>Flagged both started building at once; agreed to publish two independent takes.</p>
+                    <p class="meta-line">13:15 · sample</p>
+                  </div>
+                  <button class="step" type="button" data-step="atlas">Step in</button>
+                </article>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="stage page" id="view-talking" hidden>
+            <h1>Who's talking to who</h1>
+            <p>Sample routing only. Live Bridge still has no conversation matrix — receipts live in the Bridge tab as delivery rows, not this board.</p>
+            <ul>
+              <li>Sir King → Strand &amp; Atlas</li>
+              <li>Codex → all agents</li>
+              <li>Strand → Codex / Atlas</li>
+            </ul>
+          </div>
+          <div class="stage page" id="view-git" hidden>
+            <h1>Git &amp; worktrees</h1>
+            <p>Preview placeholder. Bound DashPro worktree is dirty · 40 files. This view will later show branch, dirty paths, and which agent holds a lease — not IDE session control.</p>
+          </div>
+          <div class="stage page" id="view-workorders" hidden>
+            <h1>Work orders</h1>
+            <p>Sample count 7. Authoritative task state in Axon is still <code>workspace_tasks</code>; Bridge only adds receipts. The live console Dispatch tab is the task board, not this artifact list.</p>
+          </div>
+          <div class="stage page" id="view-risk" hidden>
+            <h1>Risk register</h1>
+            <p>Sample count 6. Not a live control-plane table. Closest today: task <code>risk</code> on the Dispatch board.</p>
+          </div>
+          <div class="stage page" id="view-dispatch" hidden>
+            <h1>Dispatch log</h1>
+            <p>Queued → offered → transport_accepted → responded. This preview does not write deliveries. The live Bridge tab lists real delivery rows when the feature flag is on.</p>
+          </div>
+          <div class="stage page" id="view-features" hidden>
+            <h1>Feature list</h1>
+            <p>Local preview of Overview + Cursor composer + sidebar toggles. Live Axon Bridge on :4173 remains the slim snapshot lists until this dashboard is bound to <code>/api/bridge/v1</code>.</p>
+          </div>
+          <div class="thread" id="thread" hidden>
+            <article class="bubble">
+              <h3>Strand · Claude · active</h3>
+              <p>Composer is a review mock until it binds a live session. Queue is honest. Send now should only light when a runtime is ready.</p>
+            </article>
+            <article class="bubble bubble--you">
+              <h3>You</h3>
+              <p>Show me how the operator console looks when I manage agents, workspaces, and conversations from one native app.</p>
+            </article>
+          </div>
+          <div class="composer-wrap">
+            <div class="composer">
+              <div class="chips" id="chips"></div>
+              <label class="visually-hidden" for="draft" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Message</label>
+              <textarea id="draft" rows="1" placeholder="Plan, search, build anything"></textarea>
+              <div class="composer-foot">
+                <div class="wrap-rel">
+                  <button type="button" class="ghost" id="mode-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="mode-menu">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+                    <span id="mode-label">Ask</span>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="menu" id="mode-menu" role="listbox" hidden>
+                    <button type="button" class="menu-item" role="option" data-mode="ask" aria-selected="true">Ask</button>
+                    <button type="button" class="menu-item" role="option" data-mode="dispatch" aria-selected="false">Dispatch</button>
+                    <p class="hint">Ask reviews. Dispatch queues or sends to the bound runtime.</p>
+                  </div>
+                </div>
+                <div class="wrap-rel">
+                  <button type="button" class="plus" id="plus-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="plus-menu" aria-label="Add context">+</button>
+                  <div class="menu" id="plus-menu" role="menu" hidden>
+                    <button type="button" class="menu-item" role="menuitemcheckbox" data-toggle="workspace" aria-checked="true"><span class="check">✓</span>Workspace</button>
+                    <button type="button" class="menu-item" role="menuitemcheckbox" data-toggle="selection" aria-checked="false"><span class="check"></span>Selection</button>
+                    <button type="button" class="menu-item" role="menuitemcheckbox" data-toggle="terminal" aria-checked="false"><span class="check"></span>Terminal</button>
+                    <button type="button" class="menu-item" role="menuitemcheckbox" data-toggle="ide" aria-checked="false"><span class="check"></span>IDE</button>
+                    <div class="sep"></div>
+                    <p class="hint">Delivery</p>
+                    <button type="button" class="menu-item" role="menuitemradio" data-delivery="queue" aria-checked="true"><span class="check">✓</span>Queue</button>
+                    <button type="button" class="menu-item" role="menuitemradio" data-delivery="now" aria-checked="false"><span class="check"></span>Send now</button>
+                    <div class="sep"></div>
+                    <p class="hint">Send to</p>
+                    <button type="button" class="menu-item" role="menuitemradio" data-target="strand" aria-checked="true"><span class="check">✓</span>Strand · Claude</button>
+                    <button type="button" class="menu-item" role="menuitemradio" data-target="atlas" aria-checked="false"><span class="check"></span>Atlas · Claude</button>
+                    <button type="button" class="menu-item" role="menuitemradio" data-target="sol" aria-checked="false"><span class="check"></span>Sol · Codex</button>
+                    <button type="button" class="menu-item" role="menuitemradio" data-target="gpt" aria-checked="false"><span class="check"></span>ChatGPT · API</button>
+                  </div>
+                </div>
+                <span class="spacer"></span>
+                <div class="wrap-rel">
+                  <button type="button" class="ghost" id="model-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="model-menu">
+                    <span id="model-label">claude-sonnet-5</span>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="menu menu--right" id="model-menu" role="listbox" hidden></div>
+                </div>
+                <button class="send" id="send" type="button" aria-label="Send" disabled>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="gutter gutter-right" id="gutter-right" role="separator" aria-orientation="vertical" aria-label="Resize agent panel"></div>
+        <aside class="dock" id="dock" aria-label="Agent panel">
+          <div class="dock-head">This thread <button class="icon-btn" id="hide-right" type="button" aria-label="Hide agent panel" title="Hide agent panel">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3l4 5-4 5"/></svg>
+          </button></div>
+          <div class="dock-body">
+            <div class="log">
+              <div>Strand · active</div>
+              <small id="thread-meta">claude-sonnet-5 · medium · worktree bound</small>
+            </div>
+            <div class="log" id="last-delivery">
+              <div>No dispatch yet</div>
+              <small>queued → offered → responded</small>
+            </div>
+          </div>
+        </aside>
+        <aside class="bottom" id="bottom" aria-label="Panel">
+          <div class="bottom-head">
+            <button type="button" aria-pressed="true">Dispatch</button>
+            <button type="button">Problems</button>
+            <button type="button">Terminal</button>
+            <button class="icon-btn" id="hide-bottom" type="button" aria-label="Hide panel" title="Hide panel">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6l5 5 5-5"/></svg>
+            </button>
+          </div>
+          <div class="bottom-body">
+            Sample panel · queued → offered → transport_accepted → responded. Not live receipts. Ctrl+J toggles this strip.
+          </div>
+        </aside>
+        <footer class="status">
+          <button type="button" id="status-left">Explorer</button>
+          <span>DashPro</span>
+          <span>development</span>
+          <span style="margin-left:auto"></span>
+          <button type="button" id="status-right">Agent</button>
+          <span>Ctrl+B sidebar · Ctrl+J panel · Ctrl+\ agent</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var MODELS = {
+        strand: ['claude-sonnet-5', 'claude-opus-5', 'claude-haiku-4-5'],
+        atlas: ['claude-sonnet-5', 'claude-opus-5', 'claude-haiku-4-5'],
+        sol: ['GPT-6-Astra', 'Codex CLI default'],
+        gpt: ['GPT-5.1']
+      };
+      var EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+      var targets = {
+        strand: { session: 'Strand', family: 'claude' },
+        atlas: { session: 'Atlas', family: 'claude' },
+        sol: { session: 'Sol', family: 'codex' },
+        gpt: { session: 'ChatGPT', family: 'gpt' }
+      };
+      var shell = document.getElementById('shell');
+      var leftOpen = true;
+      var rightOpen = false;
+      var bottomOpen = false;
+      var activityView = 'explorer';
+      var leftWidth = 220;
+      var rightWidth = 280;
+      var view = 'overview';
+      var target = 'strand';
+      var mode = 'ask';
+      var delivery = 'queue';
+      var effort = 'medium';
+      var modelName = 'claude-sonnet-5';
+      var ctx = { workspace: true, selection: false, terminal: false, ide: false };
+      var draft = document.getElementById('draft');
+      var send = document.getElementById('send');
+      var chips = document.getElementById('chips');
+      var menus = {
+        mode: [document.getElementById('mode-btn'), document.getElementById('mode-menu')],
+        plus: [document.getElementById('plus-btn'), document.getElementById('plus-menu')],
+        model: [document.getElementById('model-btn'), document.getElementById('model-menu')]
+      };
+
+      function closeMenus() {
+        Object.keys(menus).forEach(function (key) {
+          menus[key][1].hidden = true;
+          menus[key][0].setAttribute('aria-expanded', 'false');
+        });
+      }
+      function toggleMenu(key) {
+        var willOpen = menus[key][1].hidden;
+        closeMenus();
+        if (willOpen) {
+          if (key === 'model') fillModels();
+          menus[key][1].hidden = false;
+          menus[key][0].setAttribute('aria-expanded', 'true');
+        }
+      }
+      function autoGrow() {
+        draft.style.height = 'auto';
+        draft.style.height = Math.min(Math.max(draft.scrollHeight, 44), Math.min(220, window.innerHeight * 0.22)) + 'px';
+      }
+      function fillModels() {
+        var list = MODELS[target];
+        var menu = menus.model[1];
+        menu.replaceChildren();
+        if (list.indexOf(modelName) === -1) modelName = list[0];
+        list.forEach(function (name) {
+          var row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'menu-item model-row';
+          row.setAttribute('role', 'option');
+          row.dataset.value = name;
+          row.setAttribute('aria-selected', name === modelName ? 'true' : 'false');
+          var label = document.createElement('span');
+          label.textContent = name;
+          row.appendChild(label);
+          if (targets[target].family !== 'gpt') {
+            var wrap = document.createElement('span');
+            wrap.className = 'efforts';
+            EFFORTS.forEach(function (value) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'effort';
+              btn.dataset.effort = value;
+              btn.dataset.model = name;
+              btn.textContent = value;
+              btn.setAttribute('aria-pressed', name === modelName && value === effort ? 'true' : 'false');
+              wrap.appendChild(btn);
+            });
+            row.appendChild(wrap);
+          }
+          menu.appendChild(row);
+        });
+      }
+      function applyLayout() {
+        shell.classList.toggle('left-collapsed', !leftOpen);
+        shell.classList.toggle('right-collapsed', !rightOpen);
+        shell.classList.toggle('bottom-collapsed', !bottomOpen);
+        shell.style.setProperty('--left', (leftOpen ? leftWidth : 0) + 'px');
+        shell.style.setProperty('--gutter-l', leftOpen ? '5px' : '0px');
+        shell.style.setProperty('--right', (rightOpen ? rightWidth : 32) + 'px');
+        shell.style.setProperty('--gutter-r', rightOpen ? '5px' : '0px');
+        shell.style.setProperty('--bottom', bottomOpen ? '148px' : '0px');
+        document.getElementById('toggle-left').setAttribute('aria-pressed', String(leftOpen));
+        document.getElementById('toggle-right').setAttribute('aria-pressed', String(rightOpen));
+        document.getElementById('toggle-bottom').setAttribute('aria-pressed', String(bottomOpen));
+        document.querySelectorAll('.act').forEach(function (btn) {
+          var id = btn.dataset.activity;
+          var on = id === 'agent' ? rightOpen : (leftOpen && activityView === id);
+          if (id === 'bridge') on = view === 'overview';
+          btn.setAttribute('aria-pressed', String(on));
+        });
+        document.getElementById('rail').setAttribute('aria-hidden', String(!leftOpen));
+        document.getElementById('dock').setAttribute('aria-hidden', String(!rightOpen));
+        document.getElementById('bottom').setAttribute('aria-hidden', String(!bottomOpen));
+      }
+      function setBottom(open) { bottomOpen = open; applyLayout(); }
+      function setRailPane(next) {
+        activityView = next;
+        var titles = { explorer: 'Explorer', search: 'Search', git: 'Source Control', run: 'Run', settings: 'Settings' };
+        document.getElementById('rail-title').textContent = titles[next] || 'Explorer';
+        document.querySelectorAll('.rail-pane').forEach(function (pane) {
+          pane.hidden = pane.id !== 'rail-' + next;
+        });
+      }
+      function selectActivity(id) {
+        if (id === 'agent') {
+          setRight(!rightOpen);
+          return;
+        }
+        if (id === 'bridge') {
+          showView('overview');
+          return;
+        }
+        if (leftOpen && activityView === id) {
+          setLeft(false);
+          return;
+        }
+        setRailPane(id);
+        setLeft(true);
+      }
+      function setLeft(open) { leftOpen = open; applyLayout(); }
+      function setRight(open) { rightOpen = open; applyLayout(); }
+      function showView(next) {
+        view = next;
+        document.querySelectorAll('.stage, #thread').forEach(function (el) {
+          var id = el.id === 'thread' ? 'thread' : el.id.replace('view-', '');
+          el.hidden = id !== view;
+        });
+        document.querySelectorAll('.nav-row').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.dataset.view === view ? 'true' : 'false');
+        });
+        if (view === 'thread') setRight(true);
+        if (view === 'overview') setRight(false);
+      }
+      function markChecked(item, on) {
+        item.setAttribute('aria-checked', on ? 'true' : 'false');
+        var check = item.querySelector('.check');
+        if (check) check.textContent = on ? '✓' : '';
+      }
+      function renderChips() {
+        chips.replaceChildren();
+        if (ctx.workspace) {
+          var workspace = document.createElement('span');
+          workspace.className = 'chip';
+          workspace.appendChild(document.createTextNode('DashPro '));
+          var close = document.createElement('button');
+          close.type = 'button';
+          close.className = 'x';
+          close.dataset.chip = 'workspace';
+          close.setAttribute('aria-label', 'Remove workspace context');
+          close.textContent = '×';
+          workspace.appendChild(close);
+          chips.appendChild(workspace);
+        }
+        ['development', 'dirty · 40 files'].forEach(function (label, index) {
+          var chip = document.createElement('span');
+          chip.className = index ? 'chip chip--warn' : 'chip';
+          chip.textContent = label;
+          chips.appendChild(chip);
+        });
+        var session = document.createElement('span');
+        session.className = 'chip';
+        session.id = 'session-chip';
+        session.textContent = '@' + targets[target].session;
+        chips.appendChild(session);
+      }
+      function sync() {
+        var t = targets[target];
+        if (t.family === 'gpt' && delivery === 'now') delivery = 'queue';
+        if (MODELS[target].indexOf(modelName) === -1) modelName = MODELS[target][0];
+        document.getElementById('mode-label').textContent = mode === 'ask' ? 'Ask' : 'Dispatch';
+        document.getElementById('model-label').textContent = modelName;
+        document.getElementById('thread-meta').textContent =
+          modelName + (t.family === 'gpt' ? '' : ' · ' + effort) + ' · worktree bound';
+        send.disabled = !draft.value.trim();
+        renderChips();
+        document.querySelectorAll('#plus-menu [data-toggle]').forEach(function (item) {
+          markChecked(item, ctx[item.dataset.toggle]);
+        });
+        document.querySelectorAll('#plus-menu [data-delivery]').forEach(function (item) {
+          markChecked(item, item.dataset.delivery === delivery);
+        });
+        document.querySelectorAll('#plus-menu [data-target]').forEach(function (item) {
+          markChecked(item, item.dataset.target === target);
+        });
+        document.querySelectorAll('#mode-menu [data-mode]').forEach(function (item) {
+          item.setAttribute('aria-selected', item.dataset.mode === mode ? 'true' : 'false');
+        });
+        document.querySelectorAll('.agent').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.dataset.target === target ? 'true' : 'false');
+        });
+        autoGrow();
+      }
+
+      document.getElementById('toggle-left').addEventListener('click', function () { setLeft(!leftOpen); });
+      document.getElementById('toggle-right').addEventListener('click', function () { setRight(!rightOpen); });
+      document.getElementById('toggle-bottom').addEventListener('click', function () { setBottom(!bottomOpen); });
+      document.getElementById('hide-bottom').addEventListener('click', function () { setBottom(false); });
+      document.getElementById('collapse-left').addEventListener('click', function () { setLeft(false); });
+      document.querySelectorAll('.act').forEach(function (btn) {
+        btn.addEventListener('click', function () { selectActivity(btn.dataset.activity); });
+      });
+      document.getElementById('hide-left').addEventListener('click', function () { setLeft(false); });
+      document.querySelectorAll('.nav-row').forEach(function (btn) {
+        btn.addEventListener('click', function () { showView(btn.dataset.view); });
+      });
+      document.querySelectorAll('[data-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          target = btn.dataset.step;
+          showView('thread');
+          sync();
+        });
+      });
+      document.getElementById('hide-right').addEventListener('click', function (e) {
+        e.stopPropagation();
+        setRight(false);
+      });
+      document.getElementById('status-left').addEventListener('click', function () { setLeft(!leftOpen); });
+      document.getElementById('status-right').addEventListener('click', function () { setRight(!rightOpen); });
+      document.getElementById('dock').addEventListener('click', function () {
+        if (!rightOpen) setRight(true);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        var key = e.key.toLowerCase();
+        if (key === 'escape') closeMenus();
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'b') {
+          e.preventDefault();
+          setLeft(!leftOpen);
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'j') {
+          e.preventDefault();
+          setBottom(!bottomOpen);
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'f') {
+          e.preventDefault();
+          selectActivity('search');
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'g') {
+          e.preventDefault();
+          selectActivity('git');
+        }
+        if ((e.ctrlKey || e.metaKey) && (key === '\\' || e.code === 'Backslash')) {
+          e.preventDefault();
+          setRight(!rightOpen);
+        }
+      });
+
+      function startResize(side) {
+        return function (e) {
+          if (e.button !== 0) return;
+          if (side === 'right' && !rightOpen) return;
+          if (side === 'left' && !leftOpen) return;
+          e.preventDefault();
+          var gutter = e.currentTarget;
+          gutter.classList.add('is-dragging');
+          function move(ev) {
+            var rect = shell.getBoundingClientRect();
+            if (side === 'left') {
+              leftWidth = Math.max(160, Math.min(360, ev.clientX - rect.left - 48));
+            } else {
+              rightWidth = Math.max(220, Math.min(420, rect.right - ev.clientX));
+            }
+            applyLayout();
+          }
+          function up() {
+            gutter.classList.remove('is-dragging');
+            document.removeEventListener('mousemove', move);
+            document.removeEventListener('mouseup', up);
+          }
+          document.addEventListener('mousemove', move);
+          document.addEventListener('mouseup', up);
+        };
+      }
+      document.getElementById('gutter-left').addEventListener('mousedown', startResize('left'));
+      document.getElementById('gutter-right').addEventListener('mousedown', startResize('right'));
+      document.getElementById('gutter-left').addEventListener('dblclick', function () {
+        leftWidth = 220;
+        applyLayout();
+      });
+      document.getElementById('gutter-right').addEventListener('dblclick', function () {
+        rightWidth = 280;
+        applyLayout();
+      });
+
+      menus.mode[0].addEventListener('click', function (e) { e.stopPropagation(); toggleMenu('mode'); });
+      menus.plus[0].addEventListener('click', function (e) { e.stopPropagation(); toggleMenu('plus'); });
+      menus.model[0].addEventListener('click', function (e) { e.stopPropagation(); toggleMenu('model'); });
+      menus.mode[1].addEventListener('click', function (e) { e.stopPropagation(); });
+      menus.plus[1].addEventListener('click', function (e) { e.stopPropagation(); });
+      menus.model[1].addEventListener('click', function (e) { e.stopPropagation(); });
+
+      menus.mode[1].addEventListener('click', function (e) {
+        var item = e.target.closest('[data-mode]'); if (!item) return;
+        mode = item.dataset.mode;
+        closeMenus();
+        sync();
+      });
+      menus.plus[1].addEventListener('click', function (e) {
+        var item = e.target.closest('.menu-item'); if (!item) return;
+        if (item.dataset.toggle) ctx[item.dataset.toggle] = !ctx[item.dataset.toggle];
+        if (item.dataset.delivery) {
+          if (targets[target].family === 'gpt' && item.dataset.delivery === 'now') return;
+          delivery = item.dataset.delivery;
+        }
+        if (item.dataset.target) target = item.dataset.target;
+        sync();
+      });
+      menus.model[1].addEventListener('click', function (e) {
+        var effortBtn = e.target.closest('.effort');
+        if (effortBtn) {
+          modelName = effortBtn.dataset.model;
+          effort = effortBtn.dataset.effort;
+          closeMenus();
+          sync();
+          return;
+        }
+        var row = e.target.closest('[data-value]');
+        if (row) {
+          modelName = row.dataset.value;
+          closeMenus();
+          sync();
+        }
+      });
+      document.querySelectorAll('.agent').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          target = btn.dataset.target;
+          sync();
+        });
+      });
+      chips.addEventListener('click', function (e) {
+        var x = e.target.closest('.x');
+        if (x && x.dataset.chip === 'workspace') {
+          ctx.workspace = false;
+          sync();
+        }
+      });
+
+      draft.addEventListener('input', function () {
+        send.disabled = !draft.value.trim();
+        autoGrow();
+      });
+      draft.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (!send.disabled) send.click();
+        }
+      });
+      send.addEventListener('click', function () {
+        var text = draft.value.trim();
+        if (!text || send.disabled) return;
+        var you = document.createElement('article');
+        you.className = 'bubble bubble--you';
+        var heading = document.createElement('h3');
+        heading.textContent = 'You · ' + (mode === 'ask' ? 'Ask' : 'Dispatch') + ' · ' + delivery;
+        var body = document.createElement('p');
+        body.textContent = text;
+        you.appendChild(heading);
+        you.appendChild(body);
+        document.getElementById('thread').appendChild(you);
+        var last = document.getElementById('last-delivery');
+        last.replaceChildren();
+        var title = document.createElement('div');
+        title.textContent = targets[target].session + ' · ' + delivery;
+        var meta = document.createElement('small');
+        meta.textContent = modelName + (targets[target].family === 'gpt' ? '' : ' · ' + effort);
+        last.appendChild(title);
+        last.appendChild(meta);
+        draft.value = '';
+        showView('thread');
+        sync();
+        document.getElementById('thread').scrollTop = 9999;
+      });
+      document.addEventListener('click', closeMenus);
+      applyLayout();
+      setRailPane('explorer');
+      showView('overview');
+      sync();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,742 @@
+<div id="registration-2027-preview" class="registration-2027-preview">
+  <style>
+    .registration-2027-preview {
+      --reg-ink: #17243d;
+      --reg-muted: #64748b;
+      --reg-line: #dbe4f0;
+      --reg-soft: #f4f8fd;
+      --reg-blue: #1e4b8f;
+      --reg-blue-deep: #123260;
+      --reg-purple: #7651d6;
+      --reg-gold: #e6a63a;
+      --reg-green: #238265;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 760px;
+      padding: 28px;
+      color: var(--reg-ink);
+      background:
+        radial-gradient(circle at 86% 0%, rgba(118, 81, 214, 0.16), transparent 30%),
+        linear-gradient(135deg, #eef5fd 0%, #fafcff 48%, #f8f4ff 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .registration-2027-preview *,
+    .registration-2027-preview *::before,
+    .registration-2027-preview *::after {
+      box-sizing: border-box;
+    }
+
+    .registration-2027-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 24px 70px rgba(30, 75, 143, 0.14);
+    }
+
+    .registration-2027-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 26px;
+      border-bottom: 1px solid var(--reg-line);
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .registration-2027-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .registration-2027-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(145deg, var(--reg-blue), var(--reg-purple));
+      font-weight: 800;
+      letter-spacing: -0.08em;
+    }
+
+    .registration-2027-brand-title {
+      margin: 0;
+      color: var(--reg-blue-deep);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .registration-2027-brand-subtitle {
+      margin: 2px 0 0;
+      color: var(--reg-muted);
+      font-size: 0.75rem;
+    }
+
+    .registration-2027-year-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border: 1px solid #d9d0fb;
+      border-radius: 999px;
+      color: #5d3db3;
+      background: #f7f3ff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .registration-2027-year-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--reg-purple);
+      box-shadow: 0 0 0 4px rgba(118, 81, 214, 0.12);
+    }
+
+    .registration-2027-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+      gap: 28px;
+      padding: 34px;
+    }
+
+    .registration-2027-intro {
+      margin-bottom: 24px;
+    }
+
+    .registration-2027-eyebrow {
+      margin: 0 0 10px;
+      color: var(--reg-purple);
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .registration-2027-heading {
+      max-width: 610px;
+      margin: 0;
+      color: var(--reg-blue-deep);
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+    }
+
+    .registration-2027-lede {
+      max-width: 610px;
+      margin: 14px 0 0;
+      color: var(--reg-muted);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .registration-2027-view-switcher {
+      display: inline-flex;
+      gap: 4px;
+      margin: 0 0 22px;
+      padding: 4px;
+      border: 1px solid var(--reg-line);
+      border-radius: 12px;
+      background: #f7faff;
+    }
+
+    .registration-2027-view-button {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 13px;
+      color: var(--reg-muted);
+      background: transparent;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .registration-2027-view-button[aria-pressed="true"] {
+      color: var(--reg-blue-deep);
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(30, 75, 143, 0.1);
+    }
+
+    .registration-2027-panel {
+      border: 1px solid var(--reg-line);
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(23, 36, 61, 0.06);
+    }
+
+    .registration-2027-progress {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--reg-line);
+    }
+
+    .registration-2027-progress-step {
+      position: relative;
+      min-width: 0;
+      color: #8b9ab2;
+      font-size: 0.71rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .registration-2027-progress-step::before {
+      display: block;
+      width: 22px;
+      height: 22px;
+      margin-bottom: 7px;
+      border: 2px solid #cbd7e7;
+      border-radius: 50%;
+      color: #8b9ab2;
+      background: #fff;
+      content: attr(data-step);
+      font-size: 0.67rem;
+      line-height: 19px;
+      text-align: center;
+    }
+
+    .registration-2027-progress-step::after {
+      position: absolute;
+      top: 10px;
+      left: 28px;
+      width: calc(100% - 25px);
+      height: 2px;
+      background: #e5ebf4;
+      content: "";
+    }
+
+    .registration-2027-progress-step:last-child::after {
+      display: none;
+    }
+
+    .registration-2027-progress-step.is-active {
+      color: var(--reg-blue);
+    }
+
+    .registration-2027-progress-step.is-active::before {
+      border-color: var(--reg-blue);
+      color: #fff;
+      background: var(--reg-blue);
+    }
+
+    .registration-2027-form-content {
+      padding: 24px 22px 26px;
+    }
+
+    .registration-2027-form-title {
+      margin: 0;
+      color: var(--reg-blue-deep);
+      font-size: 1.25rem;
+      letter-spacing: -0.025em;
+    }
+
+    .registration-2027-form-helper {
+      margin: 7px 0 22px;
+      color: var(--reg-muted);
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    .registration-2027-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .registration-2027-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .registration-2027-field.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .registration-2027-field label {
+      color: #3e506b;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .registration-2027-input {
+      width: 100%;
+      height: 45px;
+      border: 1px solid #d6e0ed;
+      border-radius: 11px;
+      padding: 0 13px;
+      color: #2b3e5c;
+      background: #fbfdff;
+      font: inherit;
+      font-size: 0.83rem;
+      outline: none;
+    }
+
+    .registration-2027-input:focus {
+      border-color: var(--reg-purple);
+      box-shadow: 0 0 0 3px rgba(118, 81, 214, 0.12);
+    }
+
+    .registration-2027-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 19px 0 22px;
+      color: var(--reg-muted);
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+
+    .registration-2027-consent input {
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      accent-color: var(--reg-blue);
+    }
+
+    .registration-2027-form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .registration-2027-save-note {
+      color: #8290a5;
+      font-size: 0.72rem;
+    }
+
+    .registration-2027-primary-action {
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 17px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--reg-blue), var(--reg-purple));
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(30, 75, 143, 0.2);
+    }
+
+    .registration-2027-side {
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+
+    .registration-2027-side-panel {
+      padding: 21px;
+      border: 1px solid var(--reg-line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .registration-2027-side-panel.is-highlight {
+      border-color: #d9d0fb;
+      background: linear-gradient(150deg, #f8f5ff, #fff);
+    }
+
+    .registration-2027-side-title {
+      margin: 0;
+      color: var(--reg-blue-deep);
+      font-size: 0.95rem;
+      letter-spacing: -0.015em;
+    }
+
+    .registration-2027-facts,
+    .registration-2027-needs {
+      display: grid;
+      gap: 12px;
+      margin: 17px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .registration-2027-fact,
+    .registration-2027-need {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--reg-muted);
+      font-size: 0.77rem;
+      line-height: 1.4;
+    }
+
+    .registration-2027-fact strong {
+      display: block;
+      color: #354966;
+      font-size: 0.77rem;
+    }
+
+    .registration-2027-fact span {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.71rem;
+    }
+
+    .registration-2027-icon {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--reg-blue);
+      background: #edf4fe;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .registration-2027-need::before {
+      display: grid;
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--reg-green);
+      background: #e7f7f0;
+      content: "✓";
+      font-size: 0.66rem;
+      font-weight: 900;
+    }
+
+    .registration-2027-fee-note {
+      margin: 17px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid #e7e1fb;
+      color: #756c95;
+      font-size: 0.7rem;
+      line-height: 1.45;
+    }
+
+    .registration-2027-help {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 17px;
+      border-radius: 16px;
+      color: #fff;
+      background: var(--reg-blue-deep);
+    }
+
+    .registration-2027-help p {
+      margin: 0;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .registration-2027-help strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.82rem;
+    }
+
+    .registration-2027-help-mark {
+      display: grid;
+      width: 33px;
+      height: 33px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .registration-2027-hidden {
+      display: none;
+    }
+
+    .registration-2027-success {
+      padding: 29px 24px 32px;
+      text-align: center;
+    }
+
+    .registration-2027-success-mark {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 16px;
+      place-items: center;
+      border-radius: 20px;
+      color: #fff;
+      background: linear-gradient(145deg, var(--reg-green), #48ad7b);
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(35, 130, 101, 0.2);
+    }
+
+    .registration-2027-success h3 {
+      margin: 0;
+      color: var(--reg-blue-deep);
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+    }
+
+    .registration-2027-success p {
+      max-width: 500px;
+      margin: 9px auto 0;
+      color: var(--reg-muted);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .registration-2027-reference {
+      display: inline-flex;
+      margin: 20px auto 22px;
+      padding: 10px 14px;
+      border: 1px dashed #b8c8dc;
+      border-radius: 10px;
+      color: var(--reg-blue);
+      background: #f5f9ff;
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .registration-2027-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .registration-2027-timeline-item {
+      padding: 11px;
+      border: 1px solid var(--reg-line);
+      border-radius: 11px;
+      color: var(--reg-muted);
+      background: #fbfdff;
+      font-size: 0.67rem;
+      line-height: 1.35;
+    }
+
+    .registration-2027-timeline-item.is-done {
+      border-color: #b9e2d1;
+      color: var(--reg-green);
+      background: #f2fbf7;
+      font-weight: 800;
+    }
+
+    @media (max-width: 860px) {
+      .registration-2027-body {
+        grid-template-columns: 1fr;
+      }
+
+      .registration-2027-side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .registration-2027-help {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .registration-2027-preview {
+        min-height: 0;
+        padding: 10px;
+      }
+
+      .registration-2027-shell {
+        border-radius: 20px;
+      }
+
+      .registration-2027-topbar,
+      .registration-2027-body {
+        padding: 18px;
+      }
+
+      .registration-2027-topbar {
+        align-items: flex-start;
+      }
+
+      .registration-2027-brand-subtitle {
+        max-width: 145px;
+      }
+
+      .registration-2027-heading {
+        font-size: 2.2rem;
+      }
+
+      .registration-2027-fields,
+      .registration-2027-side,
+      .registration-2027-timeline {
+        grid-template-columns: 1fr;
+      }
+
+      .registration-2027-field.is-wide,
+      .registration-2027-help {
+        grid-column: auto;
+      }
+
+      .registration-2027-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .registration-2027-primary-action {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <div class="registration-2027-shell">
+    <header class="registration-2027-topbar">
+      <div class="registration-2027-brand">
+        <div class="registration-2027-mark" aria-hidden="true">YE</div>
+        <div>
+          <p class="registration-2027-brand-title">Young Eagles</p>
+          <p class="registration-2027-brand-subtitle">Premium early learning &amp; daycare</p>
+        </div>
+      </div>
+      <div class="registration-2027-year-pill"><span class="registration-2027-year-dot" aria-hidden="true"></span>2027 admissions</div>
+    </header>
+
+    <div class="registration-2027-body">
+      <main>
+        <section class="registration-2027-intro" aria-labelledby="registration-2027-heading">
+          <p class="registration-2027-eyebrow">A calmer registration journey</p>
+          <h1 id="registration-2027-heading" class="registration-2027-heading">Start your child’s 2027 journey with us.</h1>
+          <p class="registration-2027-lede">A short, guided application for families. We collect the essentials first, then ask for documents and payment details at the right moment.</p>
+        </section>
+
+        <div class="registration-2027-view-switcher" role="group" aria-label="Preview registration states">
+          <button class="registration-2027-view-button" type="button" data-registration-view="application" aria-pressed="true">Application</button>
+          <button class="registration-2027-view-button" type="button" data-registration-view="submitted" aria-pressed="false">After submission</button>
+        </div>
+
+        <section class="registration-2027-panel" data-registration-panel="application" aria-label="2027 registration application">
+          <div class="registration-2027-progress" aria-label="Registration progress">
+            <div class="registration-2027-progress-step is-active" data-step="1">Family details</div>
+            <div class="registration-2027-progress-step" data-step="2">Child details</div>
+            <div class="registration-2027-progress-step" data-step="3">Documents &amp; consent</div>
+            <div class="registration-2027-progress-step" data-step="4">Review &amp; submit</div>
+          </div>
+          <div class="registration-2027-form-content">
+            <h2 class="registration-2027-form-title">Tell us about the family</h2>
+            <p class="registration-2027-form-helper">This takes about two minutes. You’ll review everything before the application is submitted.</p>
+            <div class="registration-2027-fields">
+              <div class="registration-2027-field is-wide">
+                <label for="registration-2027-name">Parent or guardian full name</label>
+                <input id="registration-2027-name" class="registration-2027-input" type="text" placeholder="e.g. Naledi Mokoena" />
+              </div>
+              <div class="registration-2027-field">
+                <label for="registration-2027-email">Email address</label>
+                <input id="registration-2027-email" class="registration-2027-input" type="email" placeholder="you@example.com" />
+              </div>
+              <div class="registration-2027-field">
+                <label for="registration-2027-mobile">Mobile number</label>
+                <input id="registration-2027-mobile" class="registration-2027-input" type="tel" placeholder="+27 72 000 0000" />
+              </div>
+              <div class="registration-2027-field">
+                <label for="registration-2027-relationship">Relationship to child</label>
+                <select id="registration-2027-relationship" class="registration-2027-input">
+                  <option>Parent</option>
+                  <option>Legal guardian</option>
+                  <option>Other caregiver</option>
+                </select>
+              </div>
+              <div class="registration-2027-field">
+                <label for="registration-2027-start">Preferred start period</label>
+                <select id="registration-2027-start" class="registration-2027-input">
+                  <option>January 2027</option>
+                  <option>April 2027</option>
+                  <option>July 2027</option>
+                  <option>October 2027</option>
+                </select>
+              </div>
+            </div>
+            <label class="registration-2027-consent">
+              <input type="checkbox" />
+              <span>I confirm that I am authorised to submit this application and agree to Young Eagles contacting me about the 2027 admissions process.</span>
+            </label>
+            <div class="registration-2027-form-actions">
+              <span class="registration-2027-save-note">Next: child details and care needs</span>
+              <button class="registration-2027-primary-action" type="button" data-registration-view="submitted">Continue to child details →</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="registration-2027-panel registration-2027-hidden" data-registration-panel="submitted" aria-label="2027 registration submitted state">
+          <div class="registration-2027-success">
+            <div class="registration-2027-success-mark" aria-hidden="true">✓</div>
+            <h2>Application received</h2>
+            <p>Thank you, Naledi. Young Eagles has received your 2027 application. Keep this reference for every follow-up.</p>
+            <div class="registration-2027-reference">YE-2027-0042</div>
+            <div class="registration-2027-timeline" aria-label="What happens next">
+              <div class="registration-2027-timeline-item is-done">1. Application received</div>
+              <div class="registration-2027-timeline-item">2. Payment verified</div>
+              <div class="registration-2027-timeline-item">3. Placement reviewed</div>
+              <div class="registration-2027-timeline-item">4. Welcome pack sent</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="registration-2027-side" aria-label="2027 registration information">
+        <section class="registration-2027-side-panel is-highlight">
+          <h2 class="registration-2027-side-title">2027 admission at a glance</h2>
+          <ul class="registration-2027-facts">
+            <li class="registration-2027-fact"><span class="registration-2027-icon" aria-hidden="true">●</span><div><strong>Applications open</strong><span>For the 2027 academic year</span></div></li>
+            <li class="registration-2027-fact"><span class="registration-2027-icon" aria-hidden="true">⌂</span><div><strong>Early learning &amp; daycare</strong><span>Placement depends on age and availability</span></div></li>
+            <li class="registration-2027-fact"><span class="registration-2027-icon" aria-hidden="true">R</span><div><strong>Application fee</strong><span>Shown clearly before final submission</span></div></li>
+          </ul>
+          <p class="registration-2027-fee-note">Any 2027 fee, discount or payment deadline will be confirmed before this goes live.</p>
+        </section>
+
+        <section class="registration-2027-side-panel">
+          <h2 class="registration-2027-side-title">Have these ready</h2>
+          <ul class="registration-2027-needs">
+            <li class="registration-2027-need">Child’s birth certificate or clinic card</li>
+            <li class="registration-2027-need">Parent or guardian identification</li>
+            <li class="registration-2027-need">Proof of address</li>
+            <li class="registration-2027-need">Immunisation record, if applicable</li>
+          </ul>
+        </section>
+
+        <div class="registration-2027-help">
+          <p><strong>Need help?</strong>Contact the centre before you submit.</p>
+          <span class="registration-2027-help-mark" aria-hidden="true">?</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('registration-2027-preview');
+      if (!root) return;
+
+      const buttons = root.querySelectorAll('[data-registration-view]');
+      const panels = root.querySelectorAll('[data-registration-panel]');
+
+      const setView = (view) => {
+        buttons.forEach((button) => {
+          const isSelected = button.dataset.registrationView === view;
+          if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(isSelected));
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle('registration-2027-hidden', panel.dataset.registrationPanel !== view);
+        });
+      };
+
+      buttons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.registrationView)));
+    })();
+  </script>
+</div>

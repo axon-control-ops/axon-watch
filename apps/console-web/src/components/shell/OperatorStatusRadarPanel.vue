@@ -47,6 +47,7 @@ import OperatorRunStripPanel from './OperatorRunStripPanel.vue';
 import OperatorStatusRadarPanelHeader from './OperatorStatusRadarPanelHeader.vue';
 import OperatorTaskBoardPanel from './OperatorTaskBoardPanel.vue';
 import MissionControlLiveOpsPanel from './MissionControlLiveOpsPanel.vue';
+import AxonBridgePanel from './AxonBridgePanel.vue';
 import OperatorEmailInboxPanel from './OperatorEmailInboxPanel.vue';
 import AttentionStackPanel from './AttentionStackPanel.vue';
 import LeadReviewOverlay from './LeadReviewOverlay.vue';
@@ -743,11 +744,10 @@ async function onLeadReviewComplete(planId: string): Promise<void> {
         <template v-else-if="centerView === 'dispatch'">
           <OperatorTaskBoardPanel />
         </template>
-
         <template v-else-if="centerView === 'vaxon'">
           <MissionControlLiveOpsPanel layout="center" />
         </template>
-
+        <template v-else-if="centerView === 'bridge'"><AxonBridgePanel /></template>
         <template v-else-if="centerView === 'email'">
           <OperatorEmailInboxPanel />
         </template>

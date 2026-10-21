@@ -196,6 +196,7 @@ export type OperatorCenterView =
   | 'attention'
   | 'dispatch'
   | 'vaxon'
+  | 'bridge'
   | 'email'
   | 'graph';
 
@@ -209,6 +210,7 @@ const OPERATOR_CENTER_VIEWS: ReadonlySet<OperatorCenterView> = new Set([
   'attention',
   'dispatch',
   'vaxon',
+  'bridge',
   'email',
   'graph',
 ]);
@@ -226,6 +228,9 @@ export function normalizeOperatorCenterView(raw: string | null | undefined): Ope
   }
   if (value === 'vaxon') {
     return 'vaxon';
+  }
+  if (value === 'bridge') {
+    return 'bridge';
   }
   if (value === 'email') {
     return 'email';

@@ -55,8 +55,8 @@
 
 .topbar-mockup__logo {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.02rem;
+  align-items: center;
+  gap: 0.16rem;
 }
 
 .topbar-mockup__backronym {
@@ -77,27 +77,25 @@
   color: #ffffff;
 }
 
-/*
- * Product "X" mark: SVG stroke + glow (no text background-clip box).
- * WebKitGTK (Tauri) often paints clipped-text gradients as a filled rectangle.
- */
+/* Product "X" mark: generated 3D asset, scaled consistently in every shared use. */
 .topbar-mockup__logo-mark,
 .axon-product-logo .topbar-mockup__logo-mark.persona-glyph,
 .axon-product-logo__x {
   display: inline-block;
-  transform: translateY(0.08rem);
+  transform: translateY(0.01rem);
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
   -webkit-background-clip: unset;
   background-clip: unset;
-  color: #7ae8ff;
-  width: 1.72rem;
-  height: 1.72rem;
-  overflow: visible;
+  width: 2.08rem;
+  height: 1.94rem;
+  object-fit: contain;
+  object-position: center;
+  overflow: hidden;
   flex: 0 0 auto;
-  filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.45));
+  filter: drop-shadow(0 0 0.44rem rgba(0, 201, 255, 0.32));
 }
 
 .axon-product-logo__x {
@@ -196,6 +194,33 @@
 
 .boot-wake__brand .topbar-mockup__logo-prefix {
   font-size: 1.55rem;
+}
+
+.boot-wake__brand .axon-product-logo__x {
+  width: 2.22rem;
+  height: 2.06rem;
+}
+
+@media (max-width: 34rem) {
+  .topbar-mockup__logo {
+    gap: 0.1rem;
+  }
+
+  .topbar-mockup__logo-prefix {
+    font-size: 1.24rem;
+  }
+
+  .topbar-mockup__logo-mark,
+  .axon-product-logo .topbar-mockup__logo-mark.persona-glyph,
+  .axon-product-logo__x {
+    width: 1.78rem;
+    height: 1.66rem;
+  }
+
+  .boot-wake__brand .axon-product-logo__x {
+    width: 1.96rem;
+    height: 1.82rem;
+  }
 }
 
 .agent-dock-composer__mode-chip .persona-title {

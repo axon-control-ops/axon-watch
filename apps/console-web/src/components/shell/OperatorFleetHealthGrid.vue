@@ -183,7 +183,7 @@ function selectWorkspace(workspaceId: string): void {
               </span>
             </span>
             <span class="operator-fleet-grid__summary">{{ cell.summary }}</span>
-            <span class="operator-fleet-grid__detail">{{ cell.detail }}</span>
+            <span v-if="cell.detail" class="operator-fleet-grid__detail">{{ cell.detail }}</span>
           </button>
         </li>
       </ul>

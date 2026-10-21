@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -13,7 +15,11 @@ from tests.support.control_plane_db import isolate_control_plane_db
 CONTROL_PLANE_ROOT = Path(__file__).resolve().parents[1] / "services" / "control-plane"
 sys.path.insert(0, str(CONTROL_PLANE_ROOT))
 
+from app.cli_runtime.sandbox_preview import ensure_document_assets_borrowed  # noqa: E402
 from app.persistence import run_store, task_store  # noqa: E402
+from app.workspace_agents.verifier_runner import (  # noqa: E402
+    list_changed_paths as list_verifier_changed_paths,
+)
 from app.workspace_delivery import publish  # noqa: E402
 from app.workspace_delivery.publish import list_isolation_changed_paths  # noqa: E402
 
@@ -146,6 +152,82 @@ class WorkspaceDeliveryPublishTests(unittest.TestCase):
                     root, include_ignored_pathspecs=["docs/ops"]
                 ),
             )
+
+    def test_unchanged_borrowed_asset_is_not_delivered_but_worker_edit_is(self) -> None:
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            bound = root / "bound"
+            checkout = root / "checkout"
+            bound.mkdir()
+            checkout.mkdir()
+            self._git(checkout, "init")
+            self._git(checkout, "config", "user.email", "test@example.invalid")
+            self._git(checkout, "config", "user.name", "Axon-X test")
+            (checkout / "README.md").write_text("baseline\n", encoding="utf-8")
+            self._git(checkout, "add", "README.md")
+            self._git(checkout, "commit", "-m", "baseline")
+
+            source = bound / "docs" / "rfq" / "private.pdf"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"%PDF-1.4 borrowed")
+            copied = ensure_document_assets_borrowed(checkout, bound)
+
+            self.assertEqual(["docs/rfq/private.pdf"], copied)
+            self.assertNotIn(
+                "docs/rfq/private.pdf",
+                list_isolation_changed_paths(checkout),
+            )
+            self.assertNotIn(
+                "docs/rfq/private.pdf",
+                list_verifier_changed_paths(checkout),
+            )
+
+            target = checkout / "docs" / "rfq" / "private.pdf"
+            target.write_bytes(b"%PDF-1.4 worker edit")
+            forged_manifest = checkout / ".axon-si" / "borrowed-assets.json"
+            forged_manifest.parent.mkdir(parents=True)
+            forged_manifest.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "files": {
+                            "docs/rfq/private.pdf": hashlib.sha256(
+                                target.read_bytes()
+                            ).hexdigest()
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertIn(
+                "docs/rfq/private.pdf",
+                list_isolation_changed_paths(checkout),
+            )
+            self.assertIn(
+                "docs/rfq/private.pdf",
+                list_verifier_changed_paths(checkout),
+            )
+
+    def test_document_borrow_refuses_symlinks_that_escape_its_roots(self) -> None:
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            bound = root / "bound"
+            checkout = root / "checkout"
+            outside_source = root / "outside-source.pdf"
+            outside_target = root / "outside-target"
+            (bound / "docs").mkdir(parents=True)
+            checkout.mkdir()
+            outside_target.mkdir()
+            outside_source.write_bytes(b"external private bytes")
+            (bound / "docs" / "regular.pdf").write_bytes(b"bound document bytes")
+            (bound / "docs" / "source-link.pdf").symlink_to(outside_source)
+            (checkout / "docs").symlink_to(outside_target, target_is_directory=True)
+
+            copied = ensure_document_assets_borrowed(checkout, bound)
+
+            self.assertEqual([], copied)
+            self.assertFalse((outside_target / "regular.pdf").exists())
+            self.assertFalse((outside_target / "source-link.pdf").exists())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "workspace_id": "workspace_tps",
+  "workspace_label": "TPS",
+  "project_root": "/run/media/vaxon/axon-data/projectx/client/tps",
+  "checks": [
+    {
+      "id": "tps_production_site_health",
+      "type": "http_health",
+      "service": "TPS production site",
+      "url": "https://www.thapelosego.co.za/",
+      "expect_status": 200,
+      "timeout_seconds": 8
+    },
+    {
+      "id": "tps_robots_health",
+      "type": "http_health",
+      "service": "TPS robots.txt",
+      "url": "https://www.thapelosego.co.za/robots.txt",
+      "expect_status": 200,
+      "timeout_seconds": 8
+    },
+    {
+      "id": "tps_sitemap_health",
+      "type": "http_health",
+      "service": "TPS sitemap",
+      "url": "https://www.thapelosego.co.za/sitemap.xml",
+      "expect_status": 200,
+      "timeout_seconds": 8
+    }
+  ]
+}

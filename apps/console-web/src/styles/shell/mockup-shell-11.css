@@ -375,11 +375,11 @@
 }
 
 .operator-fleet-grid__item--attention {
-  border-color: rgba(255, 196, 72, 0.35);
+  border-color: rgba(255, 196, 72, 0.35); background: linear-gradient(165deg, rgba(255, 196, 72, 0.1), transparent 55%), rgba(6, 12, 20, 0.72);
 }
 
 .operator-fleet-grid__item--critical {
-  border-color: rgba(255, 96, 96, 0.45);
+  border-color: rgba(255, 96, 96, 0.45); background: linear-gradient(165deg, rgba(255, 96, 96, 0.14), transparent 55%), rgba(6, 12, 20, 0.72);
 }
 
 .operator-fleet-grid__item--selected {
@@ -534,9 +534,10 @@
 }
 
 .operator-fleet-grid__error {
-  margin: 0;
-  color: var(--state-critical);
-  font-size: 0.72rem;
+  margin: 0; padding: 0.45rem 0.6rem;
+  border: 1px solid rgba(255, 96, 96, 0.35); border-radius: 0.35rem;
+  background: rgba(255, 80, 80, 0.08);
+  color: var(--state-critical); font-size: 0.72rem;
 }
 
 .operator-status-radar-panel__attention {
@@ -625,4 +626,3 @@
   gap: 0.35rem;
   align-self: flex-end;
 }
-

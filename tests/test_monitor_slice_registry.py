@@ -15,10 +15,33 @@ from app.monitors.slice_registry import list_monitor_slice_paths, load_monitor_s
 
 
 class MonitorSliceRegistryTests(unittest.TestCase):
-    def test_default_monitor_slice_dir_finds_dashpro_config(self) -> None:
+    def test_default_monitor_slice_dir_finds_workspace_configs(self) -> None:
         paths = list_monitor_slice_paths()
         names = [path.name for path in paths]
         self.assertIn("dashpro-monitor-slice.json", names)
+        self.assertIn("tps-monitor-slice.json", names)
+
+        slices = {
+            str(config.get("workspace_id")): config for config in load_monitor_slices()
+        }
+        tps = slices["workspace_tps"]
+        self.assertTrue(tps["enabled"])
+        checks = tps["checks"]
+        self.assertIsInstance(checks, list)
+        self.assertEqual(
+            {
+                "tps_production_site_health",
+                "tps_robots_health",
+                "tps_sitemap_health",
+            },
+            {str(check.get("id")) for check in checks if isinstance(check, dict)},
+        )
+        self.assertTrue(
+            all(
+                isinstance(check, dict) and check.get("type") == "http_health"
+                for check in checks
+            )
+        )
 
     def test_list_monitor_slice_paths_finds_dashpro_config(self) -> None:
         paths = list_monitor_slice_paths(WATCH_ROOT.parents[1] / "config")
