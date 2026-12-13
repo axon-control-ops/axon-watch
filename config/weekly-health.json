@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "schedule": { "day": "sunday", "time": "08:00", "timezone": "Africa/Johannesburg" },
+  "repo_branches_scanned": { "edusite": ["main"], "edudash": ["main", "development"] },
+  "apps": [
+    {
+      "id": "edusite",
+      "label": "EduSite",
+      "supabase_project_ref": "bppuzibjlxgfwrujzfsz",
+      "sentry_org": null,
+      "sentry_project": null,
+      "repository": "axon-control-ops/edusite",
+      "note": "Fill in sentry_org and sentry_project (EduSite's Sentry project name is not known yet). Until then its Sentry section reads not_configured."
+    },
+    {
+      "id": "edudash",
+      "label": "EduDash Pro",
+      "supabase_project_ref": "lvvvjywrmpcqrpvuptdi",
+      "sentry_org": "edudashpro",
+      "sentry_project": "react-native",
+      "repository": "axon-control-ops/dashpro"
+    }
+  ]
+}
