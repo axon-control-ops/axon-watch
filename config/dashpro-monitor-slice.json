@@ -42,6 +42,22 @@
       "expect_status": 200,
       "timeout_seconds": 5,
       "bearer_token_env": "GH_TOKEN"
+    },
+    {
+      "id": "dashpro_web_app_health",
+      "type": "http_health",
+      "service": "EduDash Pro web app (Vercel)",
+      "url": "https://app.edudashpro.org.za",
+      "expect_status": 200,
+      "timeout_seconds": 8
+    },
+    {
+      "id": "dashpro_supabase_gateway_health",
+      "type": "http_health",
+      "service": "Supabase API gateway (reachability)",
+      "url": "https://lvvvjywrmpcqrpvuptdi.supabase.co/auth/v1/health",
+      "expect_status": 401,
+      "timeout_seconds": 8
     }
   ]
 }

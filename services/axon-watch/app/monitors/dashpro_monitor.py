@@ -77,6 +77,12 @@ def _refresh_monitor_records_locked() -> list[dict[str, object]]:
     return _store_monitor_records(records)
 
 
+def refresh_monitor_records() -> list[dict[str, object]]:
+    """Force a live probe (single-flight) and refresh the shared cache."""
+    with _MONITOR_REFRESH_LOCK:
+        return _refresh_monitor_records_locked()
+
+
 def _start_background_monitor_refresh() -> None:
     global _MONITOR_BACKGROUND_REFRESHING
 

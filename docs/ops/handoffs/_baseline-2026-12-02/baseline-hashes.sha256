@@ -1,0 +1,5 @@
+65392b6cf5a0802ce94c7e2ab6024b89d21ed14299221733fb47c2c2c27ec15a  docs/ops/handoffs/_baseline-2026-12-02/axon-watch.schema.sql
+ae0e6c6966d34f72bfb2edd00ce2111ff786fde821a8874a29b385c836dc8c2b  docs/ops/handoffs/_baseline-2026-12-02/control-plane.schema.sql
+a9e5ea7b696efa309ce801c37999fb96807ac9151bbcd518c40021e9104d8a58  services/axon-watch/app/persistence/watch_store_sqlite.py
+0dcb8c4a3ef5a6424b46a994f25e2a0b473c36eb79f59e349dfd925d5cd0d1a6  services/control-plane/app/persistence/run_store_sqlite.py
+11652e6ac7600c4ed19630f56b27bafb396589af21671c52b23601d4ecc3acf1  docs/architecture/dashpro-continuous-monitoring-sol-spec-v1-2026-12-02.md

@@ -5,6 +5,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from app.persistence import migrations
+
 _DEFAULT_DB = "./.local/state/axon-watch.sqlite3"
 MAX_EVENTS = 200
 MAX_RECEIPTS = 200
@@ -28,6 +30,7 @@ def connect(configured_path: str | None) -> sqlite3.Connection:
     connection = sqlite3.connect(str(db_path))
     connection.row_factory = sqlite3.Row
     ensure_schema(connection)
+    migrations.apply_migrations(connection)
     return connection
 
 
@@ -80,5 +83,16 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
 
         CREATE INDEX IF NOT EXISTS idx_watch_signal_acknowledgements_at
             ON watch_signal_acknowledgements(acknowledged_at DESC);
+
+        CREATE TABLE IF NOT EXISTS monitor_snapshots (
+            snapshot_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            check_id TEXT NOT NULL,
+            status TEXT NOT NULL,
+            observed_at TEXT NOT NULL,
+            record_json TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_monitor_snapshots_check
+            ON monitor_snapshots(check_id, snapshot_id DESC);
         """
     )
