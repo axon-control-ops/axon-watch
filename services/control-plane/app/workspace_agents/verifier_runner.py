@@ -36,42 +36,29 @@ def check_timeout_seconds_for(name: str, *, base: float | None = None) -> float:
 
 
 def list_changed_paths(workspace_root: Path) -> list[str]:
-    """Return tracked+untracked changed paths relative to the workspace root."""
+    """Return the same audited changed-path set used by workspace delivery."""
     root = Path(workspace_root)
     if not root.is_dir():
         return []
-    try:
-        completed = subprocess.run(
-            ["git", "status", "--porcelain", "-uall"],
-            cwd=str(root),
+
+    def run_git(args: list[str], *, cwd: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            args,
+            cwd=str(cwd),
             capture_output=True,
             text=True,
             timeout=20,
             check=False,
         )
+
+    from app.workspace_delivery.changed_paths import (
+        list_changed_paths as collect_changed_paths,
+    )
+
+    try:
+        return collect_changed_paths(root, run=run_git)
     except (OSError, subprocess.TimeoutExpired):
         return []
-    if completed.returncode != 0:
-        return []
-    paths: list[str] = []
-    for line in completed.stdout.splitlines():
-        if len(line) < 4:
-            continue
-        # status is first two chars; path starts at index 3 (may be rename "a -> b")
-        rest = line[3:].strip()
-        if " -> " in rest:
-            rest = rest.split(" -> ", 1)[1].strip()
-        cleaned = rest.strip().strip('"')
-        if cleaned:
-            paths.append(cleaned)
-    # Gate 6 reads this list, and it is a second implementation of "what
-    # changed" that does not go through workspace_delivery. Borrowed toolchain
-    # links (node_modules/*, env copies) are infrastructure the agent never
-    # wrote; counting them failed acceptance with paths=255 on runs whose agent
-    # was read-only and had changed nothing at all.
-    from app.workspace_delivery.changed_paths import is_borrowed_toolchain_path
-
-    return [path for path in paths if not is_borrowed_toolchain_path(root, path)]
 
 
 def read_path_texts(

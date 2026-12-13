@@ -96,12 +96,19 @@ export function sortFleetHealthRows(
   });
 }
 
-/** Keep fleet card detail to one compact line (API titles can be multi-signal dumps). */
+/**
+ * Keep fleet card detail to one compact line (API titles can be multi-signal dumps).
+ * Returns '' when there is no real signal to show, so a calm workspace doesn't
+ * render a detail line that only repeats its own name/id back at the operator.
+ */
 export function compactFleetHealthDetail(
   topSignalTitle: string | null | undefined,
   workspaceId: string,
 ): string {
-  const raw = topSignalTitle?.trim() || workspaceId;
+  const raw = topSignalTitle?.trim();
+  if (!raw) {
+    return '';
+  }
   const firstLine =
     raw
       .split(/\r?\n| · | \| /)

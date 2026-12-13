@@ -95,6 +95,65 @@ class WatchConfidentialGetTests(unittest.TestCase):
         )
         self.assertNotEqual(401, response.status_code)
 
+    def test_anonymous_monitor_history_is_denied_even_on_loopback(self) -> None:
+        response = self.client.get(
+            "/internal/watch/monitors/history",
+            params={"workspace_id": "workspace_dashpro"},
+        )
+        self.assertEqual(401, response.status_code)
+        self.assertTrue(response.json().get("auth_required"))
+
+    def test_monitor_history_requires_configured_token_on_loopback(self) -> None:
+        with patch.dict(os.environ, {"AXON_WATCH_INTERNAL_SERVICE_TOKEN": ""}, clear=False):
+            response = self.client.get(
+                "/internal/watch/monitors/history",
+                params={"workspace_id": "workspace_dashpro"},
+            )
+        self.assertEqual(503, response.status_code)
+        self.assertTrue(response.json().get("auth_required"))
+
+    def test_token_allows_bounded_monitor_history_without_raw_record_json(self) -> None:
+        from app.monitors import snapshot_store
+
+        configured_slices = [
+            {
+                "enabled": True,
+                "workspace_id": "workspace_dashpro",
+                "checks": [{"id": "dashpro_sentry_recent_issues"}],
+            }
+        ]
+        with patch.object(snapshot_store, "load_monitor_slices", return_value=configured_slices):
+            self.assertEqual(
+                snapshot_store.record_background_snapshots(
+                    [{"check_id": "dashpro_sentry_recent_issues", "status": "critical"}]
+                ),
+                1,
+            )
+            response = self.client.get(
+                "/internal/watch/monitors/history",
+                params={
+                    "workspace_id": "workspace_dashpro",
+                    "monitor_id": "dashpro_sentry_recent_issues",
+                    "limit": 1,
+                },
+                headers={"X-Axon-Internal-Token": "watch-internal-secret"},
+            )
+
+        self.assertEqual(200, response.status_code)
+        payload = response.json()
+        self.assertEqual("workspace_dashpro", payload["workspace_id"])
+        self.assertEqual(1, payload["count"])
+        self.assertNotIn("record_json", payload)
+        self.assertNotIn("record_json", payload["items"][0])
+
+    def test_token_unknown_monitor_history_workspace_is_not_found(self) -> None:
+        response = self.client.get(
+            "/internal/watch/monitors/history",
+            params={"workspace_id": "workspace_not_configured"},
+            headers={"X-Axon-Internal-Token": "watch-internal-secret"},
+        )
+        self.assertEqual(404, response.status_code)
+
     def test_health_remains_public(self) -> None:
         response = self.client.get("/internal/watch/health")
         self.assertEqual(200, response.status_code)

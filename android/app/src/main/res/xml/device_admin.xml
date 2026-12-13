@@ -1,0 +1,4 @@
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No destructive policies. Device-owner state is checked locally and offboarding is always local. -->
+    <uses-policies />
+</device-admin>

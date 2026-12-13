@@ -116,8 +116,17 @@ body {
 
 .console-shell--mockup .topbar-mockup__brand {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.6rem;
+}
+
+.console-shell--mockup .topbar-mockup__brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.08rem;
+  min-width: 0;
 }
 
 .console-shell--mockup .topbar-mockup__subtitle {

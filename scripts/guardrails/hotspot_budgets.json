@@ -791,6 +791,27 @@
       "hard_limit": 500,
       "target": "extract into focused modules before further growth",
       "note": "Ratchet added on 2026-08-24 so the global file-size guard reflects the current fleet baseline; extract before increasing."
+    },
+    "services/control-plane/app/bridge/projections.py": {
+      "max_lines": 756,
+      "soft_limit": 350,
+      "hard_limit": 500,
+      "target": "services/control-plane/app/bridge/projections/*",
+      "note": "Staged baseline for bridge projections; extract coherent projection slices before further growth."
+    },
+    "docs/visualizations/operator-console-ux.html": {
+      "max_lines": 1101,
+      "soft_limit": 350,
+      "hard_limit": 500,
+      "target": "docs/visualizations/operator-console-ux source/generator",
+      "note": "Staged generated visualization artifact baseline; extract coherent source sections and update the generator before further growth."
+    },
+    "docs/visualizations/registration-2027-preview.html": {
+      "max_lines": 742,
+      "soft_limit": 350,
+      "hard_limit": 500,
+      "target": "docs/visualizations/registration-2027-preview source/generator",
+      "note": "Staged generated visualization artifact baseline; extract coherent source sections and update the generator before further growth."
     }
   }
 }

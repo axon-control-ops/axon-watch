@@ -1,0 +1,18 @@
+---
+description: Route work by risk tier and enforce multi-tenant data isolation
+alwaysApply: true
+---
+
+# Multi-tenant tier router
+
+For every task, read and follow
+`config/agent-rules/multi-tenant-ai-agent-protocol.md`.
+
+Classify work before editing. Sol owns architecture for schema, RLS, auth, and
+cross-platform state transitions; Terra owns bounded feature implementation; Luna
+owns mechanical types, tests, approved migrations, and configuration assets.
+
+Never accept client-provided authorization scope. Resolve the tenant from verified
+server-side identity and active membership, enforce it at the data boundary, and
+prove cross-tenant denial. Do not assume `tenant_id = auth.uid()` unless the accepted
+architecture explicitly defines one user as one tenant.

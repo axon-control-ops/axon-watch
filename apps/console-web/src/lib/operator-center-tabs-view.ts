@@ -33,6 +33,12 @@ export const OPERATOR_CENTER_TABS: readonly OperatorCenterTab[] = [
     eyebrow: 'Executive command',
   },
   {
+    id: 'bridge',
+    label: 'Bridge',
+    title: 'Axon Bridge',
+    eyebrow: 'Live collaboration',
+  },
+  {
     id: 'email',
     label: 'Email',
     title: 'Email',

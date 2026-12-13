@@ -8,6 +8,10 @@
       "display_name": "audio-transcribe",
       "project_root": "/run/media/vaxon/axon-data/projectx/product/audio-transcribe"
     },
+    "workspace_axon_bridge": {
+      "display_name": "Axon Bridge",
+      "project_root": "/run/media/vaxon/axon-data/repos/axon-nvme/repos/axon-bridge"
+    },
     "workspace_axon_online": {
       "display_name": "axon-online",
       "project_root": "/run/media/vaxon/axon-data/projectx/internal/axon-online"
@@ -67,6 +71,31 @@
     "workspace_young_eagles_day_care": {
       "display_name": "Young Eagles Day Care",
       "project_root": "/run/media/vaxon/axon-data/projectx/client/young-eagles-day-care"
+    }
+  },
+  "project_profiles": {
+    "workspace_axon_bridge": {
+      "configured_on_branch": "dev",
+      "profile": "config/agent-rules/axon-bridge.profile.json",
+      "required_guidance": [
+        "AGENTS.md",
+        "README.md",
+        "docs/DELIVERY.md",
+        "docs/COORDINATION.md"
+      ],
+      "authority": "target repository local profile and guidance"
+    },
+    "workspace_dashpro": {
+      "configured_on_branch": "fix/call-notification-reliability",
+      "profile": "config/agent-rules/edudash-pro.profile.json",
+      "required_guidance": [
+        "AGENTS.md",
+        "WARP.md",
+        "DASHPRO_ENGINEERING_PLAYBOOK.md",
+        "OPERATIONS.md",
+        "docs/onboarding/DASHPRO_LOCAL_OPERATOR_SETUP.md"
+      ],
+      "authority": "target repository local profile and guidance"
     }
   }
 }

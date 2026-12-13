@@ -130,7 +130,13 @@ def vault_startup_auto_unlock() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     vault_startup_auto_unlock()
-    yield
+    from app.monitors.poller import start_poller, stop_poller
+
+    start_poller()
+    try:
+        yield
+    finally:
+        stop_poller()
 
 
 app = FastAPI(
@@ -214,6 +220,28 @@ def tunnel_stop_route() -> dict[str, object]:
 @app.get("/internal/watch/monitors")
 def monitors() -> dict[str, object]:
     return build_monitors_response()
+
+
+@app.get("/internal/watch/monitors/history")
+def monitors_history(
+    workspace_id: str = Query(..., min_length=1, max_length=200),
+    monitor_id: str | None = Query(None, max_length=200),
+    limit: int = Query(50, ge=1, le=100),
+    before_snapshot_id: int | None = Query(None, ge=1),
+) -> dict[str, object]:
+    """Return the bounded, scoped monitor projection for an authenticated service caller."""
+    from app.monitors.snapshot_store import list_history, workspace_is_configured
+
+    selector = workspace_id.strip()
+    if not workspace_is_configured(selector):
+        # Do not turn a request selector into workspace authority or disclose bindings.
+        raise HTTPException(status_code=404, detail="monitor history not found")
+    return list_history(
+        workspace_id=selector,
+        monitor_id=(monitor_id or "").strip() or None,
+        limit=limit,
+        before_snapshot_id=before_snapshot_id,
+    )
 
 
 @app.post("/internal/watch/sentry/issues/{issue_id}/resolve")

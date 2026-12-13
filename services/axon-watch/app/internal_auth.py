@@ -23,6 +23,7 @@ _CONFIDENTIAL_GET_PREFIXES = (
     "/internal/watch/vault/provider-keys",
     "/internal/watch/vault/runtime-env",
     "/internal/watch/data/snapshot",
+    "/internal/watch/monitors/history",
 )
 
 
@@ -144,13 +145,14 @@ class InternalServiceTokenMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         token = internal_service_token()
-        if is_remotely_reachable() and not token:
+        history_read = method == "GET" and path.rstrip("/") == "/internal/watch/monitors/history"
+        if (is_remotely_reachable() or history_read) and not token:
             return JSONResponse(
                 status_code=503,
                 content={
                     "detail": (
-                        "AXON_WATCH_INTERNAL_SERVICE_TOKEN is required when the "
-                        "operator surface is remotely reachable"
+                        "AXON_WATCH_INTERNAL_SERVICE_TOKEN is required for this "
+                        "authenticated watch route"
                     ),
                     "auth_required": True,
                     "service_identity_required": True,

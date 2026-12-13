@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from app.routes import (
     chat,
+    bridge,
     constitution,
     data,
     desktop,
@@ -36,6 +37,7 @@ from app.routes import (
 
 
 def register_routes(app: FastAPI) -> None:
+    app.include_router(bridge.router)
     app.include_router(health.router)
     app.include_router(runtime.router)
     app.include_router(vault_http.router)
